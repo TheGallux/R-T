@@ -101,8 +101,9 @@ async def main():
         bot.state = BotState()
         bot.state.retrieved_members = False
         bot.state.screenshot_channel = int(os.getenv("SCREENSHOT_CHANNEL"))
+        bot.state.debate_channel = int(os.getenv("DEBATE_CHANNEL"))
+        bot.state.rl_api_key = os.getenv("API_KEY_RL")
         bot.state.linker_name = os.getenv("LINKER_NAME")
-        bot.state.db_name = os.getenv("DB_NAME")
 
         bot.state.trophies_roles_id = \
             [int(role) for role in os.getenv("TROPHIES_ROLES_ID").split(',')]

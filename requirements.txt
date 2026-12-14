@@ -7,3 +7,6 @@ yt-dlp
 PyNaCl
 davey
 Pillow
+asyncpg
+deep_translator
+feedparser

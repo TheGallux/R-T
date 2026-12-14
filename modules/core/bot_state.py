@@ -19,7 +19,8 @@ class BotState:
 
     guild = None
     linker_name: str = field(default_factory=str)
-    db_name: str = field(default_factory=str)
+
+    rl_api_key: str = field(default_factory=str)
 
     members: list = field(default_factory=list)
 
@@ -40,6 +41,7 @@ class BotState:
     voice_client: discord.voice_client.VoiceClient | None = field(default=None)
 
     screenshot_channel: int = 0
+    debate_channel: int = 0
 
     start_time: datetime = field(
         default_factory=lambda: datetime.now(timezone.utc)
