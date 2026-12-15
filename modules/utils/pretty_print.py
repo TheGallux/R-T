@@ -24,6 +24,15 @@ def pretty_print(value, indent_level: int = 0) -> str:
 
 
 @pretty_print.register
+def _(value: int, indent_level: int = 0) -> str:
+    """
+    `pretty_print` function for 'string' arguments.
+    """
+
+    return get_indent(indent_level) + f"{value:,}".replace(',', '_')
+
+
+@pretty_print.register
 def _(value: str, indent_level: int = 0) -> str:
     """
     `pretty_print` function for 'string' arguments.

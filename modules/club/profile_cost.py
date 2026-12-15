@@ -143,35 +143,89 @@ class ProfileCost(commands.Cog):
             "credits": member["fame"]
         }
 
-        for brawler in member["brawlers"]:
+        remaining_resources = {
+            "buffie_coins": 0,
+            "buffie_power_points": 0,
+            "upgrade_coins": 0,
+            "upgrade_power_points": 0,
+            "gadget_coins": 0,
+            "star_power_coins": 0,
+            "hypercharge_coins": 0,
+            "credits": 0
+        }
+
+        member_brawlers = list(map(lambda x: x["name"], member["brawlers"]))
+        for brawler in BRAWLER_CREDITS:
+
+            if brawler not in member_brawlers:
+                remaining_resources["buffie_coins"] += 3 * BUFFIE_COINS_COST
+                remaining_resources["buffie_power_points"] += \
+                    3 * BUFFIE_PP_COST
+                remaining_resources["upgrade_coins"] += \
+                    UPGRADE_COSTS[11]["coins"]
+                remaining_resources["upgrade_power_points"] += \
+                    UPGRADE_COSTS[11]["power_points"]
+                remaining_resources["gadget_coins"] += GADGET_COST * 2
+                remaining_resources["star_power_coins"] += \
+                    STAR_POWER_COST * 2
+                remaining_resources["hypercharge_coins"] += \
+                    HYPERCHARGE_COST * 1
+                remaining_resources["credits"] += BRAWLER_CREDITS[brawler]
+
+                continue
+
+            member_brawler = member["brawlers"][member_brawlers.index(brawler)]
             # rarity of the brawler
-            resources["credits"] += BRAWLER_CREDITS[brawler["name"]]
+            resources["credits"] += BRAWLER_CREDITS[brawler]
 
             # levels
-            resources["coins"] += UPGRADE_COSTS[brawler["power"]]["coins"]
+            brawler_power = member_brawler["power"]
+            resources["coins"] += \
+                UPGRADE_COSTS[brawler_power]["coins"]
             resources["power_points"] += \
-                UPGRADE_COSTS[brawler["power"]]["power_points"]
+                UPGRADE_COSTS[brawler_power]["power_points"]
+            remaining_resources["upgrade_coins"] += \
+                UPGRADE_COSTS[11]["coins"] - \
+                UPGRADE_COSTS[brawler_power]["coins"]
+            remaining_resources["upgrade_power_points"] += \
+                UPGRADE_COSTS[11]["power_points"] - \
+                UPGRADE_COSTS[brawler_power]["power_points"]
 
             # gears
-            resources["coins"] += GEAR_COST * len(brawler["gears"])
+            resources["coins"] += \
+                GEAR_COST * len(member_brawler["gears"])
 
             # gadgets
-            resources["coins"] += GADGET_COST * len(brawler["gadgets"])
+            resources["coins"] += \
+                GADGET_COST * len(member_brawler["gadgets"])
+            remaining_resources["gadget_coins"] += \
+                GADGET_COST * (2 - len(member_brawler["gadgets"]))
 
             # star powers
-            resources["coins"] += STAR_POWER_COST * len(brawler["starPowers"])
+            resources["coins"] += \
+                STAR_POWER_COST * len(member_brawler["starPowers"])
+            remaining_resources["star_power_coins"] += \
+                STAR_POWER_COST * (2 - len(member_brawler["starPowers"]))
 
             # hypercharge
             resources["coins"] += \
-                HYPERCHARGE_COST * len(brawler["hyperCharges"])
+                HYPERCHARGE_COST * len(member_brawler["hyperCharges"])
+            remaining_resources["hypercharge_coins"] += \
+                HYPERCHARGE_COST * (1 - len(member_brawler["hyperCharges"]))
 
             # buffies
             number_of_buffies = sum(value is True for value in
-                                    brawler["buffies"].values())
+                                    member_brawler["buffies"].values())
             resources["coins"] += BUFFIE_COINS_COST * number_of_buffies
             resources["power_points"] += BUFFIE_PP_COST * number_of_buffies
+            remaining_resources["buffie_coins"] += \
+                BUFFIE_COINS_COST * (3 - number_of_buffies)
+            remaining_resources["buffie_power_points"] += \
+                BUFFIE_PP_COST * (3 - number_of_buffies)
 
-        await ctx.send("```yaml\n" + pretty_print(resources) + "```")
+        await ctx.send("```yaml\n" + pretty_print(resources) + "```"
+                       "\n\nREMAINING:\n"
+                       "```yaml\n" + pretty_print(remaining_resources) + "```")
 
 
 async def setup(bot):
